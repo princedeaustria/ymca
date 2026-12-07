@@ -1,124 +1,798 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Saddletowne YMCA Outreach/Youth Dashboard</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A one-year volunteer report for the Saddletowne YMCA Volleyball and Youth Room programs.">
+<title>Saddletowne YMCA | Volunteer Impact Report</title>
+
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+
+<style>
+  :root { color-scheme: light; }
+  html { scroll-behavior: smooth; }
+  body { -webkit-font-smoothing: antialiased; }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px -18px rgb(15 23 42 / .25);
+  }
+
+  .kpi:hover { transform: translateY(-2px); }
+  .kpi { transition: transform .2s ease, box-shadow .2s ease; }
+
+  .fade-in { animation: fadeIn .45s ease both; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .chart-wrap { position: relative; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .fade-in { animation: none; }
+    .kpi:hover { transform: none; }
+  }
+
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
 </head>
+
 <body class="bg-slate-50 text-slate-800">
-<header class="bg-gradient-to-r from-purple-800 to-indigo-700 text-white">
- <div class="max-w-7xl mx-auto px-4 py-6">
-  <p class="text-purple-200 text-sm">Saddletowne YMCA Calgary · Outreach/Youth Program</p>
-  <h1 class="text-2xl md:text-3xl font-bold">Volleyball &amp; Youth Room – Volunteer Shift Report</h1>
-  <p class="text-purple-100 text-sm mt-1">26-Feb – 07-Dec 2026 · Prepared for the Outreach and Youth Supervisors</p>
- </div>
+
+<a href="#dashboard" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3 focus:rounded-lg">
+  Skip to dashboard
+</a>
+
+<header class="relative overflow-hidden bg-gradient-to-br from-purple-900 via-indigo-800 to-blue-800 text-white">
+  <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_20%,white,transparent_35%),radial-gradient(circle_at_80%_10%,white,transparent_30%)]"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-14">
+    <div class="flex flex-wrap items-center gap-3 mb-5">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+        One-Year Volunteer Report
+      </span>
+      <span class="rounded-full bg-white/10 px-3 py-1 text-xs ring-1 ring-white/20">
+        Saddletowne YMCA · Calgary
+      </span>
+    </div>
+
+    <h1 class="text-3xl sm:text-4xl md:text-5xl font-black leading-tight max-w-4xl">
+      Volleyball &amp; Youth Room:<br>
+      <span class="text-purple-200">A Year of Community, Play &amp; Growth</span>
+    </h1>
+
+    <p class="mt-4 max-w-2xl text-purple-100">
+      A visual review of volunteer sessions from <strong>26-February to 07-December, 2026</strong>. Highlighting attendance, participation, safety notes, and opportunities to strengthen outreach/youth programming.
+    </p>
+
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="#dashboard" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-800 shadow-lg hover:bg-purple-50 transition">
+        Explore the report
+      </a>
+      <button id="printBtn" class="rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20 transition">
+        Print / Save as PDF
+      </button>
+      <button id="csvBtn" class="rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20 transition">
+        Download session data
+      </button>
+    </div>
+  </div>
 </header>
-<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
- <section class="bg-white rounded-xl shadow p-4 grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
-  <label class="text-xs font-semibold text-slate-500">Program
-   <select id="fProg" class="mt-1 w-full border rounded p-2 text-sm font-normal text-slate-800"><option value="all">Both programs</option><option>Volleyball</option><option>Youth Room</option></select></label>
-  <label class="text-xs font-semibold text-slate-500">From month
-   <select id="fFrom" class="mt-1 w-full border rounded p-2 text-sm font-normal text-slate-800"></select></label>
-  <label class="text-xs font-semibold text-slate-500">To month
-   <select id="fTo" class="mt-1 w-full border rounded p-2 text-sm font-normal text-slate-800"></select></label>
-  <label class="text-xs font-semibold text-slate-500">Day of week
-   <select id="fDay" class="mt-1 w-full border rounded p-2 text-sm font-normal text-slate-800"><option value="all">All days</option><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select></label>
-  <div class="flex gap-2 items-center">
-   <label class="text-xs font-semibold text-slate-500 flex items-center gap-1"><input id="fInc" type="checkbox" class="h-4 w-4"> Incidents only</label>
-   <button id="reset" class="ml-auto bg-slate-200 hover:bg-slate-300 rounded px-3 py-2 text-sm">Reset</button>
-  </div>
- </section>
 
- <section id="kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></section>
+<main id="dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
 
- <section class="bg-white rounded-xl shadow p-4">
-  <h2 class="font-bold text-lg mb-2">Key insights <span class="text-xs font-normal text-slate-500">(update with filters)</span></h2>
-  <ul id="insights" class="list-disc pl-5 space-y-1 text-sm"></ul>
- </section>
+  <section aria-labelledby="filters-heading" class="card p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <h2 id="filters-heading" class="text-lg font-bold">Explore the data</h2>
+      <p class="text-xs text-slate-500">Filters update every chart, insight, and table instantly.</p>
+    </div>
 
- <section class="grid lg:grid-cols-2 gap-4">
-  <div class="bg-white rounded-xl shadow p-4"><h3 class="font-semibold mb-2">Attendance per session</h3><div class="h-72"><canvas id="c1"></canvas></div></div>
-  <div class="bg-white rounded-xl shadow p-4"><h3 class="font-semibold mb-2">Boys vs girls by month</h3><div class="h-72"><canvas id="c2"></canvas></div></div>
-  <div class="bg-white rounded-xl shadow p-4"><h3 class="font-semibold mb-2">Girls participation % per session</h3><div class="h-72"><canvas id="c3"></canvas></div></div>
-  <div class="bg-white rounded-xl shadow p-4"><h3 class="font-semibold mb-2">Average youth attendance by weekday</h3><div class="h-72"><canvas id="c4"></canvas></div></div>
-  <div class="bg-white rounded-xl shadow p-4 lg:col-span-2"><h3 class="font-semibold mb-2">Incidents &amp; safety notes by month</h3><div class="h-60"><canvas id="c5"></canvas></div></div>
- </section>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <label class="block">
+        <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Program</span>
+        <select id="fProg" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm focus:border-purple-600 focus:ring-2 focus:ring-purple-200">
+          <option value="all">Both programs</option>
+          <option>Volleyball</option>
+          <option>Youth Room</option>
+        </select>
+      </label>
 
- <section class="bg-white rounded-xl shadow p-4">
-  <div class="flex flex-wrap gap-2 justify-between items-center mb-3">
-   <h3 class="font-semibold">Session log</h3>
-   <input id="q" placeholder="Search notes (e.g. air hockey, injury)…" class="border rounded p-2 text-sm w-full md:w-72">
-  </div>
-  <div class="overflow-x-auto"><table class="w-full text-sm">
-   <thead class="bg-purple-800 text-white"><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
-  <p id="count" class="text-xs text-slate-500 mt-2"></p>
- </section>
+      <label class="block">
+        <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">From month</span>
+        <select id="fFrom" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm focus:border-purple-600 focus:ring-2 focus:ring-purple-200"></select>
+      </label>
 
- <section class="bg-white rounded-xl shadow p-4">
-  <h2 class="font-bold text-lg mb-2">Recommendations</h2>
-  <ul class="list-disc pl-5 space-y-1 text-sm">
-   <li><b>Youth Room capacity:</b> Peaks (30-Apr, 7-May, 19-Mar) exceeded 50 youth plus 17–22 adults. Consider a capacity limit or an extra volunteer on high-traffic nights, especially when Taekwondo is relocated.</li>
-   <li><b>Volleyball time:</b> Sessions were extended or ran over many times (23-Mar, 25-May, 2-Nov, 23-Nov). Consider formally adding 30–60 minutes.</li>
-   <li><b>Girls engagement:</b> Girls were about 30% of volleyball players. Attendance peaked on 27-Apr and 25-May (44–45% girls), and boys-vs-girls games were popular. It's worth trying more of these formats and tracking whether girls' attendance rises.</li>
-   <li><b>Safety:</b> Air hockey cuts, ball hits and rule reminders recur. Post rules (no food/drink, no climbing, no filming) and keep a first-aid kit and ice packs at hand.</li>
-   <li><b>Privacy &amp; child safety:</b> Two filming incidents (19-Oct, 30-Apr/23-Apr reminders) and a missing-child report (13-Jul) justify a clear photo policy and a post-session headcount.</li>
-  </ul>
- </section>
+      <label class="block">
+        <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">To month</span>
+        <select id="fTo" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm focus:border-purple-600 focus:ring-2 focus:ring-purple-200"></select>
+      </label>
+
+      <label class="block">
+        <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">Day of week</span>
+        <select id="fDay" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-sm focus:border-purple-600 focus:ring-2 focus:ring-purple-200">
+          <option value="all">All days</option>
+          <option>Mon</option><option>Tue</option><option>Wed</option>
+          <option>Thu</option><option>Fri</option>
+        </select>
+      </label>
+
+      <div class="flex items-end gap-3">
+        <label class="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm">
+          <input id="fInc" type="checkbox" class="h-4 w-4 accent-purple-700">
+          Incidents only
+        </label>
+        <button id="reset" class="rounded-lg bg-slate-100 px-3 py-2.5 text-sm font-semibold hover:bg-slate-200 transition">
+          Reset
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="kpis-heading" class="space-y-3">
+    <h2 id="kpis-heading" class="sr-only">Key metrics</h2>
+    <div id="kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+  </section>
+
+  <section class="card p-5">
+    <h2 class="text-lg font-bold">Key insights</h2>
+    <p class="text-sm text-slate-500 mt-1">These findings update automatically with your selected filters.</p>
+    <ul id="insights" class="mt-4 grid gap-3 md:grid-cols-2"></ul>
+  </section>
+
+  <section class="grid gap-4 lg:grid-cols-2">
+    <article class="card p-5">
+      <h3 class="font-bold">Attendance per session</h3>
+      <p class="text-sm text-slate-500 mb-3">Youth attendance across each recorded session.</p>
+      <div class="chart-wrap h-72"><canvas id="c1" aria-label="Bar chart showing attendance per session"></canvas></div>
+    </article>
+
+    <article class="card p-5">
+      <h3 class="font-bold">Boys vs. girls by month</h3>
+      <p class="text-sm text-slate-500 mb-3">Total youth participation by gender and month.</p>
+      <div class="chart-wrap h-72"><canvas id="c2" aria-label="Stacked bar chart comparing boys and girls participation by month"></canvas></div>
+    </article>
+
+    <article class="card p-5">
+      <h3 class="font-bold">Girls participation</h3>
+      <p class="text-sm text-slate-500 mb-3">Percentage of girls attending each session.</p>
+      <div class="chart-wrap h-72"><canvas id="c3" aria-label="Line chart showing girls participation percentage per session"></canvas></div>
+    </article>
+
+    <article class="card p-5">
+      <h3 class="font-bold">Average attendance by weekday</h3>
+      <p class="text-sm text-slate-500 mb-3">Average youth attendance for each weekday and program.</p>
+      <div class="chart-wrap h-72"><canvas id="c4" aria-label="Bar chart showing average youth attendance by weekday"></canvas></div>
+    </article>
+
+    <article class="card p-5 lg:col-span-2">
+      <h3 class="font-bold">Incidents &amp; safety notes</h3>
+      <p class="text-sm text-slate-500 mb-3">Sessions with a recorded incident, safety concern, or follow-up note.</p>
+      <div class="chart-wrap h-64"><canvas id="c5" aria-label="Bar chart showing incidents and safety notes by month"></canvas></div>
+    </article>
+  </section>
+
+  <section class="card p-5">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+      <div>
+        <h3 class="font-bold">Session log</h3>
+        <p class="text-sm text-slate-500">Search notes, sort columns, and review individual sessions.</p>
+      </div>
+      <label class="w-full md:w-80">
+        <span class="sr-only">Search session notes</span>
+        <input id="q" type="search" placeholder="Search notes — e.g. air hockey, injury, recording…"
+          class="w-full rounded-lg border border-slate-300 p-2.5 text-sm focus:border-purple-600 focus:ring-2 focus:ring-purple-200">
+      </label>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full min-w-[900px] text-sm">
+        <thead class="bg-purple-900 text-white">
+          <tr id="thead"></tr>
+        </thead>
+        <tbody id="tbody" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+
+    <p id="count" class="mt-3 text-xs text-slate-500"></p>
+  </section>
+
+  <section class="card p-5">
+    <h2 class="text-lg font-bold">Recommendations</h2>
+    <p class="text-sm text-slate-500 mt-1">Practical opportunities to improve safety, engagement, and program capacity.</p>
+
+    <div class="mt-4 grid gap-3 md:grid-cols-2">
+      <div class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+        <h3 class="font-bold text-purple-900">Youth Room Capacity</h3>
+        <p class="text-sm mt-1">Peak sessions on 30-April, 07-May, and 19-March exceeded 50 youth, with 17–22 adults present. Consider a capacity limit or an additional volunteer during high-traffic periods, especially when Taekwondo is relocated.</p>
+      </div>
+
+      <div class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+        <h3 class="font-bold text-purple-900">Volleyball Session Time</h3>
+        <p class="text-sm mt-1">Several sessions ran longer than planned, including 23-March, 25-May, 02-November, and 23-November. A formal 30–60 minute extension could better support participation and reduce rushed teardown.</p>
+      </div>
+
+      <div class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+        <h3 class="font-bold text-purple-900">Girls’ Engagement</h3>
+        <p class="text-sm mt-1">Girls represented about 30% of volleyball players overall. Attendance peaked on 27-April and 25-May, when girls made up 44–45% of participants. Mixed boys-versus-girls games were popular and may help sustain engagement.</p>
+      </div>
+
+      <div class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+        <h3 class="font-bold text-purple-900">Youth Room Safety and Equipment</h3>
+        <p class="text-sm mt-1">Air-hockey cuts, ball impacts, and rule reminders appeared repeatedly. Clear posted rules, accessible first-aid supplies, ice packs, and regular equipment checks could reduce preventable issues.</p>
+      </div>
+
+      <div class="rounded-xl border border-amber-100 bg-amber-50 p-4 md:col-span-2">
+        <h3 class="font-bold text-amber-900">Privacy and Child Safety</h3>
+        <p class="text-sm mt-1">Two filming incidents and a missing-child report highlight the importance of a clear photo/video policy, consistent reminders, and a post-session headcount before closing the space.</p>
+      </div>
+    </div>
+  </section>
+
 </main>
-<footer class="text-center text-xs text-slate-500 py-6">Source: Volunteer shift reports for the Year 2026.</footer>
+
+<footer class="border-t border-slate-200 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 text-center">
+    <p class="font-semibold text-slate-700">Prepared by Prince de Austria</p>
+    <p class="text-sm text-slate-500 mt-1">Volunteer — Volleyball &amp; Youth Room · Saddletowne YMCA</p>
+    <p class="text-xs text-slate-400 mt-3">Source: Volunteer shift reports for 2026.</p>
+  </div>
+</footer>
 
 <script>
-// [date, boys, girls, adults, incident(0/1), note]
-const V=[["2026-03-02",17,5,0,0,"Switched to half-court to build confidence; school players joined late."],["2026-03-09",17,7,0,0,"Best session; 3 games."],["2026-03-16",17,5,0,0,"3v3/4v4, court full by 5 PM."],["2026-03-23",22,8,0,0,"Real volleyball players joined; extended to 7 PM."],["2026-03-30",12,8,0,1,"Minor ankle twist; cold compress."],["2026-04-06",12,3,0,0,"3 sets plus cooldown."],["2026-04-13",17,7,0,0,"5v5 to full 6s; young players joined."],["2026-04-20",15,3,0,0,"Circle warm-up; net lowered for young kids."],["2026-04-27",15,12,0,0,"Girls led early play."],["2026-05-04",15,8,0,1,"Child reluctant to leave storage room; firmer tone used."],["2026-05-11",18,9,0,0,"8v8 game; regulars coached newcomers."],["2026-05-25",18,15,0,0,"Rules adjusted; session extended."],["2026-06-01",17,12,0,0,"Peak 9v9; beginners welcomed."],["2026-06-08",21,12,0,1,"Participant hit by ball; ice pack, DM informed."],["2026-06-15",12,3,0,0,"Flexible drop-in play."],["2026-06-29",17,3,0,0,"Scorecards; 3 sets; suggest +30 min."],["2026-07-06",14,3,0,0,"Best-of-four tied."],["2026-07-13",17,2,0,1,"Missing child after teardown; escalated to duty manager."],["2026-07-20",13,1,0,1,"Girl hit by rebounding ball; ice pack."],["2026-07-27",15,3,0,0,"Court nearly full at start."],["2026-08-10",17,5,0,0,"Half to full court; 4 full sets."],["2026-08-17",3,3,0,0,"Serving and receiving focus."],["2026-09-14",15,5,0,0,"New season start."],["2026-09-21",15,8,0,1,"Near-miss ball to face; no injury."],["2026-09-28",23,5,0,0,"Base-placement defense."],["2026-10-05",23,8,0,0,"Higher net; girls won 2-1."],["2026-10-19",32,5,0,1,"Highest turnout; overflow; video recording stopped, DM addressed."],["2026-10-26",9,7,0,1,"Minor finger cut, bandaged."],["2026-11-02",21,14,0,0,"3 hours of play; boys won 2-1."],["2026-11-09",17,12,0,1,"Swearing addressed privately."],["2026-11-16",14,11,0,0,"No scoring; circle receiving drill."],["2026-11-23",17,8,0,0,"Extra couple of hours on sidelines."],["2026-11-30",17,8,0,0,"Boys vs girls, teams mixed."]];
-const Y=[["2026-02-26",16,4,6,0,"Slow start; child interrupting resolved calmly."],["2026-03-05",18,5,1,0,"Steady flow; backup player."],["2026-03-12",24,10,8,0,"Large turnout; extended to 7 PM."],["2026-03-19",27,18,19,1,"Taekwondo relocation boosted attendance; safety reminders; suggest max capacity."],["2026-04-02",14,9,3,1,"Finger cut from air hockey, bandaged."],["2026-04-09",15,12,5,0,"Slow first hour (weather)."],["2026-04-16",17,14,8,0,"Ran to ~7 PM."],["2026-04-23",26,12,12,1,"Parent-child pairs; photo/video reminders."],["2026-04-30",34,21,17,1,"Busiest; many safety reminders; adult recording."],["2026-05-07",31,18,22,1,"Basketball popular; minor air hockey cut."],["2026-05-14",15,3,5,0,"Sanitized; ended 6 PM for Taekwondo."],["2026-05-21",13,14,10,0,"Competitive air hockey."],["2026-05-28",11,4,5,0,"Basketball screen unplugged, restored."],["2026-06-04",17,5,5,1,"Safety reminders at mini basketball corner."],["2026-06-11",17,7,7,1,"Participant hit accidentally; comforted."],["2026-06-18",24,11,7,1,"Badminton injury rest; ball hit head, no injury."],["2026-07-02",18,3,1,0,"Nintendo Switch highlight."],["2026-07-09",8,5,0,0,"Room messy; cleaned. Adults not recorded."],["2026-07-16",12,5,5,1,"Puck flew off table; reminder."]];
-const rows=[...V.map(r=>({p:"Volleyball",d:r[0],b:r[1],g:r[2],a:r[3],i:r[4],n:r[5]})),...Y.map(r=>({p:"Youth Room",d:r[0],b:r[1],g:r[2],a:r[3],i:r[4],n:r[5]}))]
- .map(r=>{const dt=new Date(r.d+"T12:00:00");return {...r,dt,m:dt.getMonth(),day:dt.toLocaleDateString("en-CA",{weekday:"short"}),t:r.b+r.g,gp:Math.round(100*r.g/(r.b+r.g))}}).sort((a,b)=>a.dt-b.dt);
-const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const $=id=>document.getElementById(id);
-for(let m=1;m<=10;m++){$("fFrom").add(new Option(MN[m],m));$("fTo").add(new Option(MN[m],m));}
-$("fFrom").value=1;$("fTo").value=10;
-const cols=[["d","Date"],["p","Program"],["day","Day"],["b","Boys"],["g","Girls"],["a","Adults"],["t","Total youth"],["gp","Girls %"],["n","Notes"]];
-let sk="d",sd=1,charts={};
-$("thead").innerHTML=cols.map(c=>`<th class="p-2 text-left cursor-pointer whitespace-nowrap" data-k="${c[0]}">${c[1]} ↕</th>`).join("");
-$("thead").onclick=e=>{const k=e.target.dataset.k;if(!k)return;sd=sk==k?-sd:1;sk=k;render();};
-["fProg","fFrom","fTo","fDay","fInc","q"].forEach(id=>$(id).addEventListener("input",render));
-$("reset").onclick=()=>{$("fProg").value="all";$("fFrom").value=1;$("fTo").value=10;$("fDay").value="all";$("fInc").checked=false;$("q").value="";render();};
-const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0), avg=(a,f)=>a.length?sum(a,f)/a.length:0;
-function mk(id,cfg){if(charts[id])charts[id].destroy();cfg.options={...(cfg.options||{}),responsive:true,maintainAspectRatio:false};charts[id]=new Chart($(id),cfg);}
-const col={V:"#7c3aed",Y:"#f59e0b",B:"#3b82f6",G:"#ec4899"};
-function render(){
- const f=rows.filter(r=>(($("fProg").value=="all")||r.p==$("fProg").value)&&r.m>=+$("fFrom").value&&r.m<=+$("fTo").value&&($("fDay").value=="all"||r.day==$("fDay").value)&&(!$("fInc").checked||r.i)&&r.n.toLowerCase().includes($("q").value.toLowerCase()));
- const T=sum(f,r=>r.t),B=sum(f,r=>r.b),G=sum(f,r=>r.g),pk=f.reduce((m,r)=>r.t>(m?m.t:-1)?r:m,null);
- $("kpis").innerHTML=[["Sessions",f.length],["Total youth",T],["Avg / session",avg(f,r=>r.t).toFixed(1)],["Girls share",T?(100*G/T).toFixed(0)+"%":"–"],["Peak session",pk?pk.t+" ("+pk.d.slice(5)+")":"–"]]
-  .map(k=>`<div class="bg-white rounded-xl shadow p-4 border-l-4 border-purple-600"><p class="text-xs text-slate-500">${k[0]}</p><p class="text-2xl font-bold">${k[1]}</p></div>`).join("");
- // insights
- const ins=[];
- if(f.length){
-  const vs=f.filter(r=>r.p=="Volleyball"),ys=f.filter(r=>r.p=="Youth Room");
-  if(vs.length)ins.push(`Volleyball averaged <b>${avg(vs,r=>r.t).toFixed(1)}</b> youth over ${vs.length} sessions; girls were ${(100*sum(vs,r=>r.g)/sum(vs,r=>r.t)).toFixed(0)}% of players.`);
-  if(ys.length)ins.push(`Youth Room averaged <b>${avg(ys,r=>r.t).toFixed(1)}</b> youth and ${avg(ys,r=>r.a).toFixed(1)} adults per session; girls were ${(100*sum(ys,r=>r.g)/sum(ys,r=>r.t)).toFixed(0)}%.`);
-  ins.push(`Busiest session: <b>${pk.p}</b> on ${pk.d} with ${pk.t} youth${pk.p=="Youth Room"?` and ${pk.a} adults`:""}.`);
-  const lo=f.reduce((m,r)=>r.t<m.t?r:m);ins.push(`Quietest session: ${lo.p} on ${lo.d} with ${lo.t} youth.`);
-  const inc=f.filter(r=>r.i);ins.push(`<b>${inc.length}</b> of ${f.length} sessions (${(100*inc.length/f.length).toFixed(0)}%) logged an incident or safety note.`);
-  const wd={};f.forEach(r=>(wd[r.day]=wd[r.day]||[]).push(r.t));const best=Object.entries(wd).sort((a,b)=>avg(b[1],x=>x)-avg(a[1],x=>x))[0];
-  ins.push(`Best-attended weekday in this view: <b>${best[0]}</b> (avg ${avg(best[1],x=>x).toFixed(1)} youth).`);
-  const mm={};f.forEach(r=>(mm[r.m]=mm[r.m]||[]).push(r.t));const bm=Object.entries(mm).sort((a,b)=>sum(b[1],x=>x)-sum(a[1],x=>x))[0];
-  ins.push(`Highest-volume month: <b>${MN[bm[0]]}</b> (${sum(bm[1],x=>x)} youth total).`);
- } else ins.push("No sessions match the current filters.");
- $("insights").innerHTML=ins.map(i=>`<li>${i}</li>`).join("");
- // charts
- const lab=f.map(r=>r.d.slice(5));
- mk("c1",{type:"bar",data:{labels:lab,datasets:[{label:"Total youth",data:f.map(r=>r.t),backgroundColor:f.map(r=>r.p=="Volleyball"?col.V:col.Y)}]},options:{plugins:{tooltip:{callbacks:{afterLabel:c=>f[c.dataIndex].p}}}}});
- const ms=[...new Set(f.map(r=>r.m))];
- mk("c2",{type:"bar",data:{labels:ms.map(m=>MN[m]),datasets:[{label:"Boys",data:ms.map(m=>sum(f.filter(r=>r.m==m),r=>r.b)),backgroundColor:col.B},{label:"Girls",data:ms.map(m=>sum(f.filter(r=>r.m==m),r=>r.g)),backgroundColor:col.G}]},options:{scales:{x:{stacked:true},y:{stacked:true}}}});
- const progs=["Volleyball","Youth Room"].filter(p=>f.some(r=>r.p==p));
- mk("c3",{type:"line",data:{labels:lab,datasets:progs.map(p=>({label:p,data:f.map(r=>r.p==p?r.gp:null),borderColor:p=="Volleyball"?col.V:col.Y,spanGaps:true,tension:.3}))},options:{scales:{y:{min:0,max:60,ticks:{callback:v=>v+"%"}}}}});
- const days=["Mon","Tue","Wed","Thu","Fri"];
- mk("c4",{type:"bar",data:{labels:days,datasets:progs.map(p=>({label:p,data:days.map(d=>+avg(f.filter(r=>r.p==p&&r.day==d),r=>r.t).toFixed(1)),backgroundColor:p=="Volleyball"?col.V:col.Y}))}});
- mk("c5",{type:"bar",data:{labels:ms.map(m=>MN[m]),datasets:progs.map(p=>({label:p,data:ms.map(m=>f.filter(r=>r.m==m&&r.p==p&&r.i).length),backgroundColor:p=="Volleyball"?col.V:col.Y}))},options:{scales:{y:{ticks:{stepSize:1}}}}});
- // table
- const s=[...f].sort((a,b)=>(a[sk]>b[sk]?1:a[sk]<b[sk]?-1:0)*sd);
- $("tbody").innerHTML=s.map(r=>`<tr class="border-b hover:bg-purple-50 ${r.i?"bg-amber-50":""}"><td class="p-2 whitespace-nowrap">${r.d}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs text-white ${r.p=="Volleyball"?"bg-purple-600":"bg-amber-500"}">${r.p}</span></td><td class="p-2">${r.day}</td><td class="p-2">${r.b}</td><td class="p-2">${r.g}</td><td class="p-2">${r.p=="Youth Room"?r.a:"–"}</td><td class="p-2 font-semibold">${r.t}</td><td class="p-2">${r.gp}%</td><td class="p-2 min-w-[240px]">${r.i?"⚠ ":""}${r.n}</td></tr>`).join("");
- $("count").textContent=`${f.length} sessions shown · highlighted rows contain an incident/safety note`;
-}
-render();
-</script></body></html>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  const V = [
+    ["2026-03-02",17,5,0,0,"Switched to half-court to build confidence; school players joined late."],
+    ["2026-03-09",17,7,0,0,"Best session; 3 games."],
+    ["2026-03-16",17,5,0,0,"3v3/4v4, court full by 5 PM."],
+    ["2026-03-23",22,8,0,0,"Real volleyball players joined; extended to 7 PM."],
+    ["2026-03-30",12,8,0,1,"Minor ankle twist; cold compress."],
+    ["2026-04-06",12,3,0,0,"3 sets plus cooldown."],
+    ["2026-04-13",17,7,0,0,"5v5 to full 6s; young players joined."],
+    ["2026-04-20",15,3,0,0,"Circle warm-up; net lowered for young kids."],
+    ["2026-04-27",15,12,0,0,"Girls led early play."],
+    ["2026-05-04",15,8,0,1,"Child reluctant to leave storage room; firmer tone used."],
+    ["2026-05-11",18,9,0,0,"8v8 game; regulars coached newcomers."],
+    ["2026-05-25",18,15,0,0,"Rules adjusted; session extended."],
+    ["2026-06-01",17,12,0,0,"Peak 9v9; beginners welcomed."],
+    ["2026-06-08",21,12,0,1,"Participant hit by ball; ice pack, DM informed."],
+    ["2026-06-15",12,3,0,0,"Flexible drop-in play."],
+    ["2026-06-29",17,3,0,0,"Scorecards; 3 sets; suggest +30 min."],
+    ["2026-07-06",14,3,0,0,"Best-of-four tied."],
+    ["2026-07-13",17,2,0,1,"Missing child after teardown; escalated to duty manager."],
+    ["2026-07-20",13,1,0,1,"Girl hit by rebounding ball; ice pack."],
+    ["2026-07-27",15,3,0,0,"Court nearly full at start."],
+    ["2026-08-10",17,5,0,0,"Half to full court; 4 full sets."],
+    ["2026-08-17",3,3,0,0,"Serving and receiving focus."],
+    ["2026-09-14",15,5,0,0,"New season start."],
+    ["2026-09-21",15,8,0,1,"Near-miss ball to face; no injury."],
+    ["2026-09-28",23,5,0,0,"Base-placement defense."],
+    ["2026-10-05",23,8,0,0,"Higher net; girls won 2-1."],
+    ["2026-10-19",32,5,0,1,"Highest turnout; overflow; video recording stopped, DM addressed."],
+    ["2026-10-26",9,7,0,1,"Minor finger cut, bandaged."],
+    ["2026-11-02",21,14,0,0,"3 hours of play; boys won 2-1."],
+    ["2026-11-09",17,12,0,1,"Swearing addressed privately."],
+    ["2026-11-16",14,11,0,0,"No scoring; circle receiving drill."],
+    ["2026-11-23",17,8,0,0,"Extra couple of hours on sidelines."],
+    ["2026-11-30",17,8,0,0,"Boys vs girls, teams mixed."]
+  ];
+
+  const Y = [
+    ["2026-02-26",16,4,6,0,"Slow start; child interrupting resolved calmly."],
+    ["2026-03-05",18,5,1,0,"Steady flow; backup player."],
+    ["2026-03-12",24,10,8,0,"Large turnout; extended to 7 PM."],
+    ["2026-03-19",27,18,19,1,"Taekwondo relocation boosted attendance; safety reminders; suggest max capacity."],
+    ["2026-04-02",14,9,3,1,"Finger cut from air hockey, bandaged."],
+    ["2026-04-09",15,12,5,0,"Slow first hour (weather)."],
+    ["2026-04-16",17,14,8,0,"Ran to ~7 PM."],
+    ["2026-04-23",26,12,12,1,"Parent-child pairs; photo/video reminders."],
+    ["2026-04-30",34,21,17,1,"Busiest; many safety reminders; adult recording."],
+    ["2026-05-07",31,18,22,1,"Basketball popular; minor air hockey cut."],
+    ["2026-05-14",15,3,5,0,"Sanitized; ended 6 PM for Taekwondo."],
+    ["2026-05-21",13,14,10,0,"Competitive air hockey."],
+    ["2026-05-28",11,4,5,0,"Basketball screen unplugged, restored."],
+    ["2026-06-04",17,5,5,1,"Safety reminders at mini basketball corner."],
+    ["2026-06-11",17,7,7,1,"Participant hit accidentally; comforted."],
+    ["2026-06-18",24,11,7,1,"Badminton injury rest; ball hit head, no injury."],
+    ["2026-07-02",18,3,1,0,"Nintendo Switch highlight."],
+    ["2026-07-09",8,5,0,0,"Room messy; cleaned. Adults not recorded."],
+    ["2026-07-16",12,5,5,1,"Puck flew off table; reminder."]
+  ];
+
+  const rows = [
+    ...V.map(r => ({ p: "Volleyball", d: r[0], b: r[1], g: r[2], a: r[3], i: r[4], n: r[5] })),
+    ...Y.map(r => ({ p: "Youth Room", d: r[0], b: r[1], g: r[2], a: r[3], i: r[4], n: r[5] }))
+  ].map(r => {
+    const dt = new Date(`${r.d}T12:00:00`);
+    const total = Number(r.b) + Number(r.g);
+    return {
+      ...r,
+      dt,
+      m: dt.getMonth(),
+      day: dt.toLocaleDateString("en-CA", { weekday: "short" }),
+      t: total,
+      gp: total ? Math.round((r.g / total) * 100) : 0
+    };
+  }).sort((a, b) => a.dt - b.dt);
+
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const COLORS = {
+    Volleyball: "#7c3aed",
+    YouthRoom: "#f59e0b",
+    Boys: "#3b82f6",
+    Girls: "#ec4899"
+  };
+
+  const columns = [
+    ["d","Date"],
+    ["p","Program"],
+    ["day","Day"],
+    ["b","Boys"],
+    ["g","Girls"],
+    ["a","Adults"],
+    ["t","Total youth"],
+    ["gp","Girls %"],
+    ["n","Notes"]
+  ];
+
+  let sortKey = "d";
+  let sortDirection = 1;
+  const charts = {};
+  let searchTimer;
+
+  const sum = (arr, fn) => arr.reduce((total, item) => total + fn(item), 0);
+  const average = (arr, fn) => arr.length ? sum(arr, fn) / arr.length : 0;
+  const escapeHtml = value => String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+  function populateMonthFilters() {
+    for (let month = 1; month <= 10; month++) {
+      $("fFrom").add(new Option(MONTHS[month], month));
+      $("fTo").add(new Option(MONTHS[month], month));
+    }
+    $("fFrom").value = "1";
+    $("fTo").value = "10";
+  }
+
+  function getFilteredRows() {
+    const program = $("fProg").value;
+    const from = Number($("fFrom").value);
+    const to = Number($("fTo").value);
+    const day = $("fDay").value;
+    const incidentsOnly = $("fInc").checked;
+    const query = $("q").value.trim().toLowerCase();
+
+    return rows.filter(row =>
+      (program === "all" || row.p === program) &&
+      row.m >= from &&
+      row.m <= to &&
+      (day === "all" || row.day === day) &&
+      (!incidentsOnly || row.i) &&
+      row.n.toLowerCase().includes(query)
+    );
+  }
+
+  function createChart(id, config) {
+    if (charts[id]) charts[id].destroy();
+
+    config.options = {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 650 },
+      ...config.options
+    };
+
+    charts[id] = new Chart($(id), config);
+  }
+
+  function renderKpis(filtered) {
+    const totalYouth = sum(filtered, row => row.t);
+    const totalGirls = sum(filtered, row => row.g);
+    const peak = filtered.reduce((best, row) => row.t > (best?.t ?? -1) ? row : best, null);
+
+    const kpis = [
+      ["Sessions", filtered.length, "Recorded volunteer sessions"],
+      ["Total youth", totalYouth, "Across selected sessions"],
+      ["Average per session", filtered.length ? (totalYouth / filtered.length).toFixed(1) : "0", "Youth per session"],
+      ["Girls’ share", totalYouth ? `${Math.round((totalGirls / totalYouth) * 100)}%` : "—", "Of total youth attendance"],
+      ["Peak session", peak ? `${peak.t} youth` : "—", peak ? `${peak.p} · ${peak.d}` : "No sessions selected"]
+    ];
+
+    $("kpis").innerHTML = kpis.map(([label, value, detail], index) => `
+      <div class="kpi card p-4 border-l-4 ${index % 2 ? "border-amber-500" : "border-purple-600"} fade-in">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">${escapeHtml(label)}</p>
+        <p class="mt-1 text-2xl sm:text-3xl font-black text-slate-900">${escapeHtml(value)}</p>
+        <p class="mt-1 text-xs text-slate-500">${escapeHtml(detail)}</p>
+      </div>
+    `).join("");
+  }
+
+  function renderInsights(filtered) {
+    const insights = [];
+
+    if (!filtered.length) {
+      insights.push("No sessions match the current filters. Try widening the date range or clearing the search term.");
+    } else {
+      const volleyball = filtered.filter(row => row.p === "Volleyball");
+      const youthRoom = filtered.filter(row => row.p === "Youth Room");
+      const peak = filtered.reduce((best, row) => row.t > (best?.t ?? -1) ? row : best, null);
+      const quietest = filtered.reduce((lowest, row) => row.t < lowest.t ? row : lowest, filtered[0]);
+      const incidents = filtered.filter(row => row.i);
+
+      if (volleyball.length) {
+        const volleyballTotal = sum(volleyball, row => row.t);
+        const volleyballGirls = sum(volleyball, row => row.g);
+        insights.push(`
+          <li class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+            <strong>Volleyball:</strong> averaged <strong>${(volleyballTotal / volleyball.length).toFixed(1)}</strong> youth across ${volleyball.length} sessions. Girls made up ${Math.round((volleyballGirls / volleyballTotal) * 100)}% of players.
+          </li>
+        `);
+      }
+
+      if (youthRoom.length) {
+        const youthTotal = sum(youthRoom, row => row.t);
+        const youthGirls = sum(youthRoom, row => row.g);
+        const youthAdults = sum(youthRoom, row => row.a);
+        insights.push(`
+          <li class="rounded-xl border border-amber-100 bg-amber-50 p-4">
+            <strong>Youth Room:</strong> averaged <strong>${(youthTotal / youthRoom.length).toFixed(1)}</strong> youth and ${(youthAdults / youthRoom.length).toFixed(1)} adults per session. Girls made up ${Math.round((youthGirls / youthTotal) * 100)}% of youth attendance.
+          </li>
+        `);
+      }
+
+      insights.push(`
+        <li class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <strong>Busiest session:</strong> ${escapeHtml(peak.p)} on ${escapeHtml(peak.d)} with ${peak.t} youth${peak.p === "Youth Room" ? ` and ${peak.a} adults` : ""}.
+        </li>
+      `);
+
+      insights.push(`
+        <li class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <strong>Quietest session:</strong> ${escapeHtml(quietest.p)} on ${escapeHtml(quietest.d)} with ${quietest.t} youth.
+        </li>
+      `);
+
+      insights.push(`
+        <li class="rounded-xl border border-rose-100 bg-rose-50 p-4">
+          <strong>Safety:</strong> ${incidents.length} of ${filtered.length} sessions (${Math.round((incidents.length / filtered.length) * 100)}%) included an incident or safety note.
+        </li>
+      `);
+
+      const weekdayTotals = {};
+      filtered.forEach(row => {
+        weekdayTotals[row.day] = weekdayTotals[row.day] || [];
+        weekdayTotals[row.day].push(row.t);
+      });
+
+      const bestWeekday = Object.entries(weekdayTotals)
+        .sort((a, b) => average(b[1], value => value) - average(a[1], value => value))[0];
+
+      if (bestWeekday) {
+        insights.push(`
+          <li class="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+            <strong>Best-attended weekday:</strong> ${escapeHtml(bestWeekday[0])}, averaging ${(average(bestWeekday[1], value => value)).toFixed(1)} youth per session.
+          </li>
+        `);
+      }
+
+      const monthTotals = {};
+      filtered.forEach(row => {
+        monthTotals[row.m] = monthTotals[row.m] || [];
+        monthTotals[row.m].push(row.t);
+      });
+
+      const bestMonth = Object.entries(monthTotals)
+        .sort((a, b) => sum(b[1], value => value) - sum(a[1], value => value))[0];
+
+      if (bestMonth) {
+        insights.push(`
+          <li class="rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+            <strong>Highest-volume month:</strong> ${escapeHtml(MONTHS[bestMonth[0]])}, with ${sum(bestMonth[1], value => value)} youth across all selected sessions.
+          </li>
+        `);
+      }
+    }
+
+    $("insights").innerHTML = insights.join("");
+  }
+
+  function renderCharts(filtered) {
+    const labels = filtered.map(row => row.d.slice(5));
+    const programs = ["Volleyball", "Youth Room"].filter(program =>
+      filtered.some(row => row.p === program)
+    );
+
+    createChart("c1", {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [{
+          label: "Total youth",
+          data: filtered.map(row => row.t),
+          backgroundColor: filtered.map(row =>
+            row.p === "Volleyball" ? COLORS.Volleyball : COLORS.YouthRoom
+          ),
+          borderRadius: 6,
+          maxBarThickness: 34
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: items => filtered[items[0].dataIndex].d,
+              label: item => {
+                const row = filtered[item.dataIndex];
+                return `${row.p}: ${row.t} youth`;
+              },
+              afterLabel: item => filtered[item.dataIndex].n
+            }
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: "Youth attending" } }
+        }
+      }
+    });
+
+    const months = [...new Set(filtered.map(row => row.m))];
+
+    createChart("c2", {
+      type: "bar",
+      data: {
+        labels: months.map(month => MONTHS[month]),
+        datasets: [
+          {
+            label: "Boys",
+            data: months.map(month => sum(filtered.filter(row => row.m === month), row => row.b)),
+            backgroundColor: COLORS.Boys,
+            borderRadius: 6
+          },
+          {
+            label: "Girls",
+            data: months.map(month => sum(filtered.filter(row => row.m === month), row => row.g)),
+            backgroundColor: COLORS.Girls,
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        scales: {
+          x: { stacked: true },
+          y: { stacked: true, beginAtZero: true }
+        }
+      }
+    });
+
+    createChart("c3", {
+      type: "line",
+      data: {
+        labels,
+        datasets: programs.map(program => ({
+          label: program,
+          data: filtered.map(row => row.p === program ? row.gp : null),
+          borderColor: program === "Volleyball" ? COLORS.Volleyball : COLORS.YouthRoom,
+          backgroundColor: program === "Volleyball" ? "rgba(124,58,237,.12)" : "rgba(245,158,11,.12)",
+          fill: true,
+          spanGaps: true,
+          tension: .35,
+          pointRadius: 3
+        }))
+      },
+      options: {
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: item => `${item.dataset.label}: ${item.parsed.y}% girls`
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 0,
+            max: 60,
+            ticks: { callback: value => `${value}%` }
+          }
+        }
+      }
+    });
+
+    const weekdays = ["Mon","Tue","Wed","Thu","Fri"];
+
+    createChart("c4", {
+      type: "bar",
+      data: {
+        labels: weekdays,
+        datasets: programs.map(program => ({
+          label: program,
+          data: weekdays.map(day =>
+            Number(average(
+              filtered.filter(row => row.p === program && row.day === day),
+              row => row.t
+            ).toFixed(1))
+          ),
+          backgroundColor: program === "Volleyball" ? COLORS.Volleyball : COLORS.YouthRoom,
+          borderRadius: 6
+        }))
+      },
+      options: {
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    createChart("c5", {
+      type: "bar",
+      data: {
+        labels: months.map(month => MONTHS[month]),
+        datasets: programs.map(program => ({
+          label: program,
+          data: months.map(month =>
+            filtered.filter(row => row.m === month && row.p === program && row.i).length
+          ),
+          backgroundColor: program === "Volleyball" ? COLORS.Volleyball : COLORS.YouthRoom,
+          borderRadius: 6
+        }))
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+      }
+    });
+  }
+
+  function renderTable(filtered) {
+    const sorted = [...filtered].sort((a, b) => {
+      const left = a[sortKey];
+      const right = b[sortKey];
+
+      if (typeof left === "number" && typeof right === "number") {
+        return (left - right) * sortDirection;
+      }
+
+      return String(left).localeCompare(String(right)) * sortDirection;
+    });
+
+    $("thead").innerHTML = columns.map(([key, label]) => `
+      <th scope="col" class="p-3 text-left font-semibold whitespace-nowrap">
+        <button type="button" class="inline-flex items-center gap-1 hover:text-purple-200" data-key="${key}">
+          ${escapeHtml(label)}
+          <span aria-hidden="true">${sortKey === key ? (sortDirection === 1 ? "▲" : "▼") : "↕"}</span>
+        </button>
+      </th>
+    `).join("");
+
+    $("tbody").innerHTML = sorted.length ? sorted.map(row => `
+      <tr class="transition hover:bg-purple-50 ${row.i ? "bg-amber-50" : ""}">
+        <td class="p-3 whitespace-nowrap font-medium">${escapeHtml(row.d)}</td>
+        <td class="p-3 whitespace-nowrap">
+          <span class="inline-block whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold text-white ${row.p === "Volleyball" ? "bg-purple-600" : "bg-amber-500"}">
+          ${escapeHtml(row.p)}
+          </span>
+        </td>
+        <td class="p-3">${escapeHtml(row.day)}</td>
+        <td class="p-3">${row.b}</td>
+        <td class="p-3">${row.g}</td>
+        <td class="p-3">${row.p === "Youth Room" ? row.a : "—"}</td>
+        <td class="p-3 font-bold">${row.t}</td>
+        <td class="p-3">${row.gp}%</td>
+        <td class="p-3 min-w-[280px]">
+          ${row.i ? '<span class="mr-1" title="Incident or safety note">⚠️</span>' : ""}
+          ${escapeHtml(row.n)}
+        </td>
+      </tr>
+    `).join("") : `
+      <tr>
+        <td colspan="9" class="p-8 text-center text-slate-500">
+          No sessions match the current filters.
+        </td>
+      </tr>
+    `;
+
+    $("count").textContent = `${filtered.length} session${filtered.length === 1 ? "" : "s"} shown · highlighted rows include an incident or safety note`;
+  }
+
+  function render() {
+    const filtered = getFilteredRows();
+
+    renderKpis(filtered);
+    renderInsights(filtered);
+    renderCharts(filtered);
+    renderTable(filtered);
+  }
+
+  function exportCsv() {
+    const filtered = getFilteredRows();
+    const header = ["Date","Program","Day","Boys","Girls","Adults","Total Youth","Girls %","Incident","Notes"];
+    const lines = [header.join(",")];
+
+    filtered.forEach(row => {
+      const values = [
+        row.d, row.p, row.day, row.b, row.g, row.a, row.t, `${row.gp}%`, row.i, row.n
+      ].map(value => `"${String(value).replaceAll('"', '""')}"`);
+
+      lines.push(values.join(","));
+    });
+
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "saddletowne-ymca-volunteer-sessions.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function bindEvents() {
+    ["fProg","fFrom","fTo","fDay","fInc"].forEach(id => {
+      $(id).addEventListener("change", render);
+    });
+
+    $("q").addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(render, 180);
+    });
+
+    $("reset").addEventListener("click", () => {
+      $("fProg").value = "all";
+      $("fFrom").value = "1";
+      $("fTo").value = "10";
+      $("fDay").value = "all";
+      $("fInc").checked = false;
+      $("q").value = "";
+      sortKey = "d";
+      sortDirection = 1;
+      render();
+    });
+
+    $("thead").addEventListener("click", event => {
+      const button = event.target.closest("button[data-key]");
+      if (!button) return;
+
+      const key = button.dataset.key;
+
+      if (sortKey === key) {
+        sortDirection *= -1;
+      } else {
+        sortKey = key;
+        sortDirection = 1;
+      }
+
+      render();
+    });
+
+    $("printBtn").addEventListener("click", () => window.print());
+    $("csvBtn").addEventListener("click", exportCsv);
+
+    window.addEventListener("resize", () => {
+      Object.values(charts).forEach(chart => chart.resize());
+    });
+  }
+
+  populateMonthFilters();
+  bindEvents();
+  render();
+})();
+</script>
+
+</body>
+</html>
