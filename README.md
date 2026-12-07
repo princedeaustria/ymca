@@ -3,7 +3,7 @@
 An interactive, single-page dashboard summarizing volunteer shift reports for the **Volleyball (Gym 1)** and **Youth Room** outreach programs at YMCA Saddletowne, Northeast Calgary. Built for presentation to the Outreach and Youth Supervisors.
 
 **Reporting period:** 26-Feb 2026 – 07-Dec 2026  
-**Sessions:** 33 Volleyball, 19 Youth Room (52 total)
+**Sessions:** 34 Volleyball, 19 Youth Room (53 total)
 
 ## Overview
 
