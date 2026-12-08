@@ -364,12 +364,12 @@
     .replaceAll("'", "&#039;");
 
   function populateMonthFilters() {
-    for (let month = 1; month <= 10; month++) {
+    for (let month = 1; month <= 11; month++) {
       $("fFrom").add(new Option(MONTHS[month], month));
       $("fTo").add(new Option(MONTHS[month], month));
     }
     $("fFrom").value = "1";
-    $("fTo").value = "10";
+    $("fTo").value = "11";
   }
 
   function getFilteredRows() {
@@ -756,7 +756,7 @@
     $("reset").addEventListener("click", () => {
       $("fProg").value = "all";
       $("fFrom").value = "1";
-      $("fTo").value = "10";
+      $("fTo").value = "11";
       $("fDay").value = "all";
       $("fInc").checked = false;
       $("q").value = "";
